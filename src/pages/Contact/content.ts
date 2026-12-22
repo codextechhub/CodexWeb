@@ -46,7 +46,7 @@ export const FORM = {
   privacyNote: "We use these details only to reply to you.",
   success: {
     title: "Message sent",
-    body: "Thank you for contacting us. We will reply within one business day. Please check your inbox, including your spam folder.",
+    body: "Thank you for contacting us. We will reply in a moment. Please check your inbox, including your spam folder.",
     again: "Send another message",
   },
 };
