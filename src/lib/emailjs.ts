@@ -1,3 +1,5 @@
+import { addDemoLead } from "./crm";
+
 export interface Enquiry {
   name: string;
   organization: string;
@@ -60,38 +62,11 @@ export async function sendEnquiry(enquiry: Enquiry): Promise<void> {
   }
   console.log("[emailjs] form sent");
 
-  if (enquiry.reason === "Demo") void sendBookingReply(serviceId, publicKey, enquiry.email.trim(), enquiry.name);
-}
-
-/** Letters only, so nobody can put a link or a message into the greeting. */
-function safeFirstName(name: string): string {
-  const first = name.trim().split(/\s+/).find((part) => !/^(mr|mrs|ms|miss|dr)\.?$/i.test(part)) ?? "";
-  return /^[\p{L}\p{M}'’-]{1,30}$/u.test(first) ? first : "there";
-}
-
-/**
- * Emails the visitor the booking link after a demo request, through the Apps
- * Script at VITE_BOOKING_REPLY_URL if set, else the EmailJS auto-reply template.
- * Never rejects: the team has the request even if this reply fails.
- */
-async function sendBookingReply(serviceId: string, publicKey: string, email: string, name: string): Promise<void> {
-  const replyUrl = import.meta.env.VITE_BOOKING_REPLY_URL?.trim();
-  const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_AUTOREPLY?.trim();
-  const params = { email, first_name: safeFirstName(name) };
-  try {
-    if (replyUrl) {
-      // Apps Script sends no CORS headers, so the response cannot be read.
-      await fetch(replyUrl, { method: "POST", mode: "no-cors", keepalive: true, body: JSON.stringify(params) });
-    } else if (templateId) {
-      const response = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        signal: AbortSignal.timeout(20000),
-        body: JSON.stringify({ service_id: serviceId, template_id: templateId, user_id: publicKey, template_params: params }),
-      });
-      if (!response.ok) console.error("[emailjs] booking reply failed", response.status);
-    }
-  } catch (error) {
-    console.error("[emailjs] booking reply failed", error);
+  if (enquiry.reason === "Demo") {
+    // One name field on this site: the last word is the surname.
+    const parts = enquiry.name.trim().split(/\s+/);
+    const lastName = parts.length > 1 ? parts.pop()! : "";
+    void addDemoLead({ firstName: parts.join(" "), lastName, company: enquiry.organization,
+      email: enquiry.email, phone: enquiry.phone });
   }
 }
