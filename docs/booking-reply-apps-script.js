@@ -1,7 +1,7 @@
 // Sends the demo booking email. Deploy at https://script.google.com:
 // Deploy > New deployment > Web app > Execute as: Me, Who has access: Anyone.
 // Put the web app URL in VITE_BOOKING_REPLY_URL and redeploy the site.
-const BOOKING_LINK = "https://codex1.zohobookings.com/";
+const BOOKING_LINK = "https://codex1.zohobookings.com/5017140000000041070";
 
 function doPost(e) {
   const data = JSON.parse(e.postData.contents);
